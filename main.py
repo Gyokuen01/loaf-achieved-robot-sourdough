@@ -16,9 +16,12 @@ competition publishes (a whole JPEG, at most 1 MiB, exactly
 1024 by 1024 pixels), and writes those exact bytes to entry.png in
 the output directory the grader provides. No network, no clock, no
 randomness, and no third-party packages are involved, so two runs
-always produce byte-identical output.
+always produce byte-identical output. The log line carries the
+SHA-256 of the written bytes so a grader log can be matched to the
+exact picture that was judged.
 """
 
+import hashlib
 import os
 import struct
 import sys
@@ -118,9 +121,10 @@ def main() -> int:
     written = destination.read_bytes()
     if written != data:
         raise ValueError("written output does not match the asset bytes")
+    digest = hashlib.sha256(written).hexdigest()
     print(
         f"wrote {destination} ({len(data)} bytes, "
-        f"{EXPECTED_WIDTH}x{EXPECTED_HEIGHT} JPEG)"
+        f"{EXPECTED_WIDTH}x{EXPECTED_HEIGHT} JPEG, sha256 {digest})"
     )
     return 0
 
